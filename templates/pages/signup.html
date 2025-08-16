@@ -1,4 +1,6 @@
-{% extends 'base.html' %} {% block content %}
+{% extends 'base.html' %}
+{% block content %}
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
 <style>
   .auth-bg {
     min-height: 100vh;
@@ -53,29 +55,82 @@
     font-size: 1rem;
     background: #f8fff8;
   }
+  .form-group {
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  .form-group label {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-weight: 500;
+    color: #218838;
+  }
 </style>
+
 <div class="auth-bg">
   <div class="auth-card">
     <h2 class="auth-title">Create an Account</h2>
+
     {% if message %}
-    <div class="auth-message">{{ message }}</div>
+      <div class="auth-message">{{ message }}</div>
     {% endif %}
+
     <form method="post">
-      {% csrf_token %} {% for field in form %}
-      <div class="mb-2">
-        {{ field.label_tag }} {{ field }} {% if field.errors %}
-        <div class="text-danger small">{{ field.errors|striptags }}</div>
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username }}
+        {% if form.username.errors %}
+          <div class="auth-message">{{ form.username.errors|striptags }}</div>
         {% endif %}
       </div>
-      {% endfor %}
+
+      <div class="form-group">
+        <label for="{{ form.email.id_for_label }}">Email</label>
+        {{ form.email }}
+        {% if form.email.errors %}
+          <div class="auth-message">{{ form.email.errors|striptags }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.password1.id_for_label }}">Password</label>
+        {{ form.password1 }}
+        {% if form.password1.errors %}
+          <div class="auth-message">{{ form.password1.errors|striptags }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.password2.id_for_label }}">Confirm Password</label>
+        {{ form.password2 }}
+        {% if form.password2.errors %}
+          <div class="auth-message">{{ form.password2.errors|striptags }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <div class="g-recaptcha" data-sitekey="{{ RECAPTCHA_PUBLIC_KEY }}"></div>
+      </div>
+
+      {% if form.non_field_errors %}
+        <div class="auth-message">
+          {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
       <button type="submit" class="auth-btn">Create Account</button>
     </form>
+
     <p class="mt-3 text-center">
-      Already have an account?
-      <a class="auth-link" href="{% url 'login' %}">Sign In</a>
+      Already have an account? <a class="auth-link" href="{% url 'login' %}">Sign In</a>
     </p>
   </div>
 </div>
+
 <script>
   // Add class to all inputs
   document.addEventListener("DOMContentLoaded", function () {
