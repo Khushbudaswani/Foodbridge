@@ -1,5 +1,6 @@
 from django.db import models
-
+from django.contrib.auth.models import AbstractUser
+import uuid
 class DonateFood(models.Model):
     name = models.CharField(max_length=100)
     phone = models.CharField(max_length=15)
@@ -28,3 +29,9 @@ class ContactMessage(models.Model):
 
     def __str__(self):
         return f"Message from {self.name}"
+    
+class FoodBridgeUser(AbstractUser):
+    email_token = models.UUIDField(default= uuid.uuid4)
+    is_verified = models.BooleanField(default=False)
+    def __str__(self):
+        return self.username

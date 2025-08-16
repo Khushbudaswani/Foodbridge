@@ -1,27 +1,85 @@
-from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from pages.forms import SignupForm
 from django.contrib.auth import login, logout
 from django.shortcuts import redirect
+from django.contrib import messages
+from django.conf import settings
+from django.template.loader import render_to_string
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from django.core.mail import EmailMessage
+from django.utils.encoding import force_bytes,force_str
+from django.contrib.sites.shortcuts import get_current_site
+from pages.tokens import account_activation_token
+import requests
+from django.conf import settings
+from pages.models import FoodBridgeUser
+
+def verify_recaptcha(token):
+    """Helper function to verify reCAPTCHA"""    
+    data = {
+        'secret': settings.RECAPTCHA_PRIVATE_KEY,
+        'response': token
+    }
+    
+    try:
+        response = requests.post(
+            'https://www.google.com/recaptcha/api/siteverify',
+            data=data,
+            timeout=10
+        )
+        result = response.json()
+        return result.get('success', False)
+    except:
+        return False
+    
+def activate(request, uidb64, token):
+        try:
+          uid = force_str(urlsafe_base64_decode(uidb64))
+          fooduser = FoodBridgeUser.objects.get(pk = uid)
+        except:
+            fooduser = None
+        
+        if fooduser is not None and account_activation_token.check_token(fooduser, token):
+            fooduser.is_active = True
+            fooduser.is_verified = True
+            fooduser.save()
+            return redirect('signup')
+        else:
+            messages.error(request, "Activation Failed!!")
+        return redirect('')
+
+def ActivateEmail(request,user, to_email):
+    mail_subject = "Activate your account"
+    message = render_to_string("pages/template_activate.html", {
+        'user' : user.username,
+        'domain': get_current_site(request).domain,
+         'uid': urlsafe_base64_encode(force_bytes(user.pk)),
+         'token': account_activation_token.make_token(user),
+         "protocol": 'https' if request.is_secure() else 'http'
+    })
+    email = EmailMessage(mail_subject, message, to=[to_email])
+    return email.send()
 
 def signup_view(request):
-    from django.contrib.auth.forms import UserCreationForm
-    from django import forms
-    class CustomUserCreationForm(UserCreationForm):
-        def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
-            for field in self.fields.values():
-                field.help_text = ''
-    message = ''
     if request.method == 'POST':
-        form = CustomUserCreationForm(request.POST)
+        post_data = request.POST.copy()
+        if 'g-recaptcha-response' in request.POST:
+            post_data['recaptcha_token'] = request.POST.get('g-recaptcha-response')
+        form = SignupForm(post_data) 
         if form.is_valid():
-            user = form.save()
-            login(request, user)
-            return redirect('home')
+            foodbridge = form.save(commit=False)
+            foodbridge.is_active = False
+            foodbridge.save()
+            if ActivateEmail(request, foodbridge, form.cleaned_data.get('email')):
+                messages.success(request, f'Email activation link has been sent to <b>{foodbridge.email}</b>')
+                return render(request, 'pages/email_verification_sent.html')
+            else:
+                messages.error(request, "Failed to send email, kindly check if you typed it correct")
         else:
-            message = 'Please correct the errors below.'
+            for error in list(form.errors.values()):
+                messages.error(request, error)
     else:
-        form = CustomUserCreationForm()
-    return render(request, 'pages/signup.html', {'form': form, 'message': message})
+        form = SignupForm()
+    return render(request, "pages/signup.html", {'form': form, 'RECAPTCHA_PUBLIC_KEY': settings.RECAPTCHA_PUBLIC_KEY})
 
 def login_view(request):
     from django.contrib.auth.forms import AuthenticationForm

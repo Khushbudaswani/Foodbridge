@@ -136,12 +136,17 @@ Food Bridge is a Django-powered platform that connects food donors (restaurants,
    python manage.py migrate
    ```
 
-5. **Create a superuser (for admin access):**
+5. **Create a .env file:**
+   ```sh
+   Add in your Gmail, and SMTP credentials
+   ```
+
+6. **Create a superuser (for admin access):**
    ```sh
    python manage.py createsuperuser
    ```
 
-6. **Collect static files (optional for production):**
+7. **Collect static files (optional for production):**
    ```sh
    python manage.py collectstatic
    ```
