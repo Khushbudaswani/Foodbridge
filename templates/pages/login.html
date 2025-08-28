@@ -1,83 +1,126 @@
-{% extends 'base.html' %} {% block content %}
+{% extends 'base.html' %}
+{% block content %}
 <style>
+  /* Background */
   .auth-bg {
     min-height: 100vh;
-    background: linear-gradient(120deg, #43cea2 0%, #185a9d 100%);
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     display: flex;
     align-items: center;
     justify-content: center;
+    font-family: 'Poppins', sans-serif;
   }
+
+  /* Glass card */
   .auth-card {
-    background: #fff;
-    border-radius: 18px;
-    box-shadow: 0 8px 32px 0 rgba(34,139,34,0.2);
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
     padding: 2.5rem 2rem;
     width: 100%;
     max-width: 400px;
+    color: #fff;
+    animation: fadeInUp 0.8s ease-out;
   }
+
+  /* Title */
   .auth-title {
-    color: #218838;
+    font-size: 1.8rem;
     font-weight: 700;
-    margin-bottom: 1.5rem;
     text-align: center;
+    margin-bottom: 1.5rem;
   }
+
+  /* Button */
   .auth-btn {
-    background: #43cea2;
+    background: linear-gradient(135deg, #667eea, #764ba2);
     color: #fff;
     border: none;
-    border-radius: 6px;
+    border-radius: 12px;
     width: 100%;
-    padding: 0.75rem;
+    padding: 0.8rem;
     font-weight: 600;
+    font-size: 1rem;
     margin-top: 1rem;
-    transition: background 0.2s;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.3s;
   }
   .auth-btn:hover {
-    background: #218838;
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #5a67d8, #6b46c1);
   }
+
+  /* Input */
+  .auth-input {
+    width: 100%;
+    border-radius: 12px;
+    border: none;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    outline: none;
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+  }
+  
+  .auth-input::placeholder {
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  /* Links */
   .auth-link {
-    color: #218838;
+    color: #ffd369;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .auth-link:hover {
     text-decoration: underline;
   }
+
+  /* Error message */
   .auth-message {
     text-align: center;
     margin-bottom: 1rem;
-    color: {% if success %}#218838{% else %}#dc3545{% endif %};
+    color: #ff6b6b;
     font-weight: 500;
   }
-  .auth-input {
-    border-radius: 8px !important;
-    border: 1.5px solid #43cea2 !important;
-    padding: 0.6rem 1rem !important;
-    margin-bottom: 1rem !important;
-    font-size: 1rem;
-    background: #f8fff8;
+
+  /* Animation */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 </style>
+
 <div class="auth-bg">
   <div class="auth-card">
-    <h2 class="auth-title">Sign In</h2>
+    <h2 class="auth-title">Welcome Back 👋</h2>
+    
     {% if message %}
     <div class="auth-message">{{ message }}</div>
     {% endif %}
     <form method="post">
-      {% csrf_token %} {% for field in form %}
+      {% csrf_token %}
+      {% for field in form %}
       <div class="mb-2">
-        {{ field.label_tag }} {{ field }} {% if field.errors %}
+        {{ field.label_tag }}
+        {{ field }}
+        {% if field.errors %}
         <div class="text-danger small">{{ field.errors|striptags }}</div>
         {% endif %}
       </div>
       {% endfor %}
-      <button type="submit" class="auth-btn">Sign In</button>
+      <button type="submit" class="auth-btn">Login</button>
     </form>
     <p class="mt-3 text-center">
       Don't have an account?
-      <a class="auth-link" href="{% url 'signup' %}">Create an account</a>
+      <a class="auth-link" href="{% url 'signup' %}">Create one</a>
     </p>
   </div>
 </div>
+
 <script>
-  // Add class to all inputs
   document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll(".auth-card input").forEach(function (input) {
       input.classList.add("auth-input");

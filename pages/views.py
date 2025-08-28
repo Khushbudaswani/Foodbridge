@@ -1,6 +1,7 @@
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth import login, logout
 from django.shortcuts import redirect
+from django.contrib import messages
 
 def signup_view(request):
     from django.contrib.auth.forms import UserCreationForm
@@ -25,25 +26,31 @@ def signup_view(request):
 
 def login_view(request):
     from django.contrib.auth.forms import AuthenticationForm
-    message = ''
     if request.method == 'POST':
         form = AuthenticationForm(data=request.POST)
         if form.is_valid():
             user = form.get_user()
             login(request, user)
-            message = 'Login successful!'
-            return render(request, 'pages/login.html', {'form': form, 'message': message, 'success': True})
+            messages.success(request, "Login successful! 🎉")  # ✅ flash message
+            return redirect('home')  # redirect to home
         else:
-            message = 'Invalid username or password.'
-            return render(request, 'pages/login.html', {'form': form, 'message': message, 'success': False})
+            messages.error(request, "Invalid username or password.")
     else:
         form = AuthenticationForm()
-    return render(request, 'pages/login.html', {'form': form, 'message': message})
+    return render(request, 'pages/login.html', {'form': form})
+
+from django.contrib.auth import logout
+from django.shortcuts import redirect
+from django.contrib.auth import logout
+from django.contrib import messages
+from django.shortcuts import redirect
 
 def logout_view(request):
-    if request.method == 'POST':
-        logout(request)
-        return redirect('home')
+    logout(request)
+    messages.success(request, "Logout successful!")
+    return redirect('home')
+
+
 from django.shortcuts import render, redirect
 from pages.forms import DonateFoodForm, JoinTeamForm, ContactForm
 
